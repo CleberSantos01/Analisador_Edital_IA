@@ -1,0 +1,41 @@
+EDITAL DE PREGÃO ELETRÔNICO Nº 012/2026 (EXEMPLO FICTÍCIO PARA TESTES)
+OBJETO: Contratação de empresa especializada para prestação de serviços de manutenção preventiva e corretiva de equipamentos de climatização.
+VALOR ESTIMADO: R$ 180.000,00 (cento e oitenta mil reais).
+PRAZO DE VIGÊNCIA: 12 (doze) meses, prorrogável nos termos da Lei nº 14.133/2021.
+
+1. DA HABILITAÇÃO
+Para fins de habilitação, a licitante classificada provisoriamente em primeiro lugar deverá apresentar:
+
+1.1 Habilitação Jurídica:
+a) Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial;
+b) Documento de identidade e CPF dos representantes legais.
+
+1.2 Regularidade Fiscal, Social e Trabalhista:
+a) Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ);
+b) Certidão Conjunta Negativa de Débitos Relativos a Tributos Federais e à Dívida Ativa da União;
+c) Certificado de Regularidade do FGTS (CRF);
+d) Certidão Negativa de Débitos Trabalhistas (CNDT);
+e) Certidão de regularidade com a Fazenda Estadual e Municipal do domicílio da licitante.
+
+1.3 Qualificação Técnica:
+a) Atestado(s) de capacidade técnica emitido(s) por pessoa jurídica de direito público ou privado, comprovando execução de serviços compatíveis com o objeto;
+b) Registro ou inscrição da empresa e do responsável técnico no Conselho Regional de Engenharia e Agronomia (CREA).
+
+1.4 Qualificação Econômico-Financeira:
+a) Certidão negativa de falência expedida pelo distribuidor da sede da licitante, emitida há no máximo 90 dias.
+
+2. DAS DECLARAÇÕES OBRIGATÓRIAS
+A licitante deverá apresentar as seguintes declarações assinadas pelo representante legal:
+a) Declaração de que cumpre o disposto no inciso XXXIII do art. 7º da Constituição Federal (não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre);
+b) Declaração de inexistência de fatos impeditivos para habilitação;
+c) Declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social;
+d) Declaração de elaboração independente de proposta;
+e) Declaração de enquadramento como ME/EPP, quando aplicável.
+
+3. DO PAGAMENTO E GARANTIA
+3.1 O pagamento será efetuado em até 30 (trinta) dias corridos após o recebimento definitivo do serviço e apresentação da nota fiscal.
+3.2 Não será exigida garantia contratual para esta contratação.
+
+4. DA VISTORIA TÉCNICA
+4.1 A vistoria técnica é facultativa e poderá ser agendada com até 48 horas de antecedência pelo e-mail compras@orgaoexemplo.gov.br.
+4.2 A não realização da vistoria não poderá embasar posteriores alegações de desconhecimento das instalações.

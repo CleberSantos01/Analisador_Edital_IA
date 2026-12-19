@@ -1,0 +1,19 @@
+# Variáveis de ambiente e segredos
+.env
+.env.local
+
+# Ambiente virtual Python
+.venv/
+venv/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testes
+.pytest_cache/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
