@@ -1,10 +1,6 @@
 """Preparação da solicitação (prompt) enviada ao modelo."""
 
-SYSTEM_PROMPT = (
-    "Você é um assistente especialista em análise de editais de licitação brasileiros. "
-    "Responda sempre em português, de forma clara e objetiva, utilizando apenas as "
-    "informações presentes no texto fornecido."
-)
+from src.config import SYSTEM_PROMPT_PADRAO
 
 
 def montar_prompt_usuario(texto_edital: str, opcao: str, consulta: str = "") -> str:
@@ -28,12 +24,25 @@ def montar_prompt_usuario(texto_edital: str, opcao: str, consulta: str = "") -> 
     )
 
 
-def montar_payload_chat(model: str, prompt_usuario: str) -> dict:
+def montar_payload_chat(
+    model: str,
+    prompt_usuario: str,
+    system_prompt: str = SYSTEM_PROMPT_PADRAO,
+    max_tokens: int | None = None,
+    temperature: float | None = None,
+) -> dict:
     """Prepara o corpo JSON no formato compatível com OpenAI Chat Completions."""
-    return {
+    payload: dict = {
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt_usuario},
         ],
     }
+
+    if max_tokens is not None:
+        payload["max_tokens"] = max_tokens
+    if temperature is not None:
+        payload["temperature"] = temperature
+
+    return payload

@@ -1,4 +1,4 @@
-"""Carregamento e validação das configurações de acesso ao LLM."""
+"""Carregamento e validação das configurações de acesso e geração do LLM."""
 
 from dataclasses import dataclass
 import os
@@ -8,6 +8,12 @@ from dotenv import load_dotenv
 
 from src.excecoes import ErroConfiguracao
 
+SYSTEM_PROMPT_PADRAO = (
+    "Você é um assistente especialista em análise de editais de licitação brasileiros. "
+    "Responda sempre em português, de forma clara e objetiva, utilizando apenas as "
+    "informações presentes no texto fornecido."
+)
+
 
 @dataclass(frozen=True)
 class ConfigLLM:
@@ -15,10 +21,43 @@ class ConfigLLM:
     api_key: str
     model: str
     timeout: int = 60
+    max_tokens: int | None = None
+    temperature: float | None = None
+    system_prompt: str = SYSTEM_PROMPT_PADRAO
+
+
+def _ler_inteiro_positivo_opcional(nome_var: str) -> int | None:
+    bruto = os.getenv(nome_var, "").strip()
+    if not bruto:
+        return None
+    try:
+        valor = int(bruto)
+        if valor <= 0:
+            raise ValueError
+        return valor
+    except ValueError as exc:
+        raise ErroConfiguracao(
+            f"Configuração inválida: {nome_var} ('{bruto}') deve ser um número inteiro positivo."
+        ) from exc
+
+
+def _ler_temperatura_opcional(nome_var: str = "LLM_TEMPERATURE") -> float | None:
+    bruto = os.getenv(nome_var, "").strip()
+    if not bruto:
+        return None
+    try:
+        valor = float(bruto)
+        if not 0.0 <= valor <= 2.0:
+            raise ValueError
+        return valor
+    except ValueError as exc:
+        raise ErroConfiguracao(
+            f"Configuração inválida: {nome_var} ('{bruto}') deve ser um número entre 0.0 e 2.0."
+        ) from exc
 
 
 def carregar_configuracao() -> ConfigLLM:
-    """Lê variáveis de ambiente (ou .env, se existir) e valida os campos obrigatórios."""
+    """Lê variáveis de ambiente (ou .env, se existir) e valida os campos."""
     load_dotenv()
 
     base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/")
@@ -60,9 +99,16 @@ def carregar_configuracao() -> ConfigLLM:
             f"Configuração inválida: LLM_TIMEOUT ('{timeout_raw}') deve ser um número inteiro positivo."
         ) from exc
 
+    max_tokens = _ler_inteiro_positivo_opcional("LLM_MAX_TOKENS")
+    temperature = _ler_temperatura_opcional("LLM_TEMPERATURE")
+    system_prompt = os.getenv("LLM_SYSTEM_PROMPT", "").strip() or SYSTEM_PROMPT_PADRAO
+
     return ConfigLLM(
         base_url=base_url,
         api_key=api_key,
         model=model,
         timeout=timeout,
+        max_tokens=max_tokens,
+        temperature=temperature,
+        system_prompt=system_prompt,
     )

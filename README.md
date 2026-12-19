@@ -4,42 +4,49 @@ Aplicação Python pelo terminal que analisa editais de licitação (PDF ou TXT)
 1. Listar **documentos de habilitação** e **declarações obrigatórias**.
 2. **Pesquisar uma palavra ou contexto** específico no edital.
 
-## Nível atual: `p0-intermediario`
+## Nível atual: `p0-avancado`
 
 ## Problema e usuário
-- **Problema:** Participantes de licitações precisam extrair rapidamente documentos de habilitação, declarações obrigatórias e consultar contextos específicos em editais extensos em PDF, tarefa que feita manualmente é demorada e sujeita a erros.
-- **Justificativa para uso de LLM:** Embora buscas literais possam ser feitas com regras fixas, classificar exigências jurídicas (habilitação vs. declarações) e responder dúvidas de contexto exige interpretação textual.
+- **Problema:** Uma pessoa que participa de licitações precisa transformar o texto de um edital em PDF em uma lista organizada de documentos de habilitação e declarações obrigatórias — além de consultar palavras ou contextos específicos — porque atualmente enfrenta leitura manual lenta e sujeita a erros em documentos extensos.
+- **Justificativa para utilizar um LLM:** Embora buscas literais possam ser feitas com regras fixas, distinguir documentos de habilitação de declarações obrigatórias e responder perguntas de contexto exige interpretação de linguagem jurídica/administrativa.
 
 ## Limites do projeto
-Este projeto permanece enxuto conforme o escopo do P0:
+O projeto permanece enxuto conforme o escopo do P0:
 - Execução local pelo terminal (sem aplicação web, interface gráfica ou banco de dados).
-- Chamada a um único LLM via API REST (sem RAG ou múltiplos agentes).
+- Chamada a um único LLM via API REST (sem RAG, múltiplos agentes ou nuvem).
+
+## Versões e dependências
+- **Python:** 3.13.17 (compatível com Python 3.10+)
+- **Principais bibliotecas** (`requirements.txt`):
+  - `requests>=2.31.0` — chamadas HTTP REST à API compatível com OpenAI
+  - `pypdf>=5.0.0` — extração local de texto de arquivos PDF
+  - `python-dotenv>=1.0.0` — leitura opcional de arquivo `.env`
 
 ## Estrutura do código
 
 ```text
 Desafio de IA/
-├── analisador_edital.py        # Orquestração CLI e apresentação do resultado
+├── analisador_edital.py        # Orquestração CLI, logs e apresentação do resultado
 ├── src/
 │   ├── __init__.py
-│   ├── config.py               # Carregamento e validação de variáveis de ambiente
-│   ├── entrada.py              # Captura/validação do arquivo, opção e consulta
-│   ├── prompt.py               # Preparação do prompt e payload JSON
-│   ├── cliente_llm.py          # Chamada HTTP REST à API Devel
-│   ├── resposta.py             # Validação e extração da resposta
-│   └── excecoes.py             # Erros controlados com mensagens claras
+│   ├── config.py               # Configurações e parâmetros do LLM via ambiente
+│   ├── entrada.py              # Captura e validação de arquivo, opção e consulta
+│   ├── prompt.py               # Preparação do prompt e do payload JSON
+│   ├── cliente_llm.py          # Chamada REST e tratamento de erros HTTP/rede
+│   ├── resposta.py             # Validação e extração do texto da resposta
+│   ├── excecoes.py             # Exceções próprias com mensagens amigáveis
+│   └── logger.py               # Logging simples sem expor segredos ou texto do edital
+├── tests/
+│   └── test_analisador.py      # Testes unitários locais (sem chamada real ao LLM)
 ├── exemplos/
 │   └── edital_exemplo.txt      # Edital fictício para testes
 ├── .env.example                # Modelo de configuração sem credenciais reais
 ├── .gitignore
-└── requirements.txt
+├── requirements.txt
+└── RELATORIO_EXECUCAO.md
 ```
 
-## Requisitos
-- Python 3.10+ (desenvolvido com Python 3.13.17)
-- Dependências: `requests`, `pypdf`, `python-dotenv`
-
-## Instalação
+## Instalação (incluindo validação em ambiente limpo)
 
 ```powershell
 python -m venv .venv
@@ -49,18 +56,23 @@ pip install -r requirements.txt
 
 ## Configuração
 
-Você pode configurar o acesso à API Devel de duas formas (sem nunca versionar credenciais reais):
+Configure as variáveis sem nunca versionar credenciais reais:
 
 ### Opção A — Variáveis temporárias no terminal (PowerShell)
 ```powershell
 $env:LLM_BASE_URL="https://sua-url-da-api-devel/v1"
 $env:LLM_API_KEY="sua_chave_aqui"
 $env:LLM_MODEL="nome_do_modelo_disponivel"
+
+# Opcionais (ajustam geração e logs sem alterar o código)
 $env:LLM_TIMEOUT="60"
+$env:LLM_MAX_TOKENS="1024"
+$env:LLM_TEMPERATURE="0.2"
+$env:LOG_LEVEL="INFO"
 ```
 
 ### Opção B — Arquivo `.env` local
-Copie `.env.example` para `.env` e preencha os valores. O arquivo `.env` já está listado no `.gitignore`.
+Copie `.env.example` para `.env` e preencha os valores. O arquivo `.env` está protegido pelo `.gitignore`.
 
 ## Execução
 
@@ -69,11 +81,16 @@ python analisador_edital.py
 ```
 
 ### Exemplo de entrada
-- Arquivo: `exemplos/edital_exemplo.txt` (ou o caminho completo de um `.pdf` real)
+- Caminho: `exemplos/edital_exemplo.txt` (ou o caminho completo até um arquivo `.pdf`)
 - Opção: `1` (habilitação e declarações) ou `2` (pesquisa de palavra/contexto, ex.: `vistoria`)
 
 ### Exemplo de saída (opção 1)
 ```text
+14:40:01 | INFO | Configuracao carregada (modelo=seu-modelo, timeout=60s, max_tokens=1024, temperature=0.2)
+14:40:04 | INFO | Entrada validada (opcao=1, tamanho_texto=2625 caracteres)
+Consultando o LLM...
+14:40:06 | INFO | Resposta recebida com sucesso (duracao=1.82s, tamanho_resposta=742 caracteres)
+
 === Resultado ===
 1. Documentos de habilitação:
    - Jurídica: ato constitutivo/contrato social, RG e CPF dos representantes legais.
@@ -88,15 +105,22 @@ python analisador_edital.py
    - Enquadramento como ME/EPP (quando aplicável)
 ```
 
-## Tratamento de erros previsto
-A aplicação encerra de forma controlada e sem exibir tracebacks técnicos extensos para:
-- Entrada vazia, pasta em vez de arquivo, arquivo inexistente, formato não suportado ou PDF sem texto legível;
-- Configuração ou credencial ausente/inválida (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT`);
-- Credencial recusada pela API (HTTP 401/403);
-- Limite de requisições (HTTP 429) e indisponibilidade (HTTP 5xx);
-- Falha de comunicação/DNS (ex.: servidor interno inacessível sem VPN) e timeout;
-- Resposta vazia ou em formato JSON inesperado.
+## Execução dos testes (sem chamada real ao LLM)
 
-## Testes reais vs. simulados
-- **Testes reais:** executados via `python analisador_edital.py` apontando para a API Devel configurada no ambiente (requer rede/VPN e credencial válida).
-- **Testes simulados:** cenários de credencial ausente, credencial inválida (401), indisponibilidade (503), falha de DNS/conexão, timeout e resposta vazia/inesperada são validados localmente sem depender da API estar acessível.
+```powershell
+python -m unittest -v
+```
+
+### Testes reais vs. simulados
+- **Testes reais:** executados com `python analisador_edital.py` apontando para a API Devel configurada no ambiente (requer acesso de rede/VPN ao servidor e credencial válida).
+- **Testes simulados:** `tests/test_analisador.py` valida entrada, configuração, prompt, resposta e erros HTTP/rede usando `unittest.mock`, sem depender de acesso externo à API.
+
+## Logs e segurança
+Os logs registram apenas metadados da execução (modelo, timeout, opção, tamanho em caracteres, duração e classe do erro). **Nunca** registram `LLM_API_KEY`, headers de autorização ou o texto do edital.
+
+## Limitações conhecidas
+- PDFs escaneados apenas como imagem não possuem texto extraível pelo `pypdf` (não há OCR neste P0).
+- O acesso à URL interna `llm-internal.softex:9001` depende de conectividade com a rede/VPN da Softex.
+
+## Vídeo de demonstração
+- Link (YouTube não listado, máx. 5 min): _[ADICIONAR LINK AQUI]_
