@@ -124,3 +124,9 @@ Os logs registram apenas metadados da execução (modelo, timeout, opção, tama
 
 ## Vídeo de demonstração
 - Link (YouTube não listado, máx. 5 min): _[ADICIONAR LINK AQUI]_
+
+## Tags e evolução do projeto
+- `p0-basico` — Primeiro fluxo funcional no terminal lendo PDF/TXT e consultando a API Devel.
+- `p0-intermediario` — Separação de responsabilidades em módulos (`src/`), tratamento controlado de erros e `.env.example`.
+- `p0-avancado` — Parâmetros configuráveis sem alterar o código, logs seguros, testes automatizados (`unittest`) e `RELATORIO_EXECUCAO.md`.
+
